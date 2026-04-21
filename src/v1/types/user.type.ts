@@ -1,5 +1,7 @@
 import { EAgencyType } from "../enums/agency.enum.js";
 
+
+
 export type TAuthBase = {
     email: string;
     password: string;
