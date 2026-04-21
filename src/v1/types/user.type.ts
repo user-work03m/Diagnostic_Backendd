@@ -1,16 +1,24 @@
 import { EAgencyType } from "../enums/agency.enum.js";
 
-export type User = {
-    id: string;
+export type TAuthBase = {
     email: string;
-    fullName?: string | undefined;
-    agencyName?: string | undefined;
-    agencyType?: EAgencyType | undefined;
-    passwordHash: string;
+    password: string;
+};
+
+export type TSignUpInput = TAuthBase & {
+    fullName: string;
+    agencyName: string;
+    agencyType: EAgencyType;
+};
+
+export type TUserAccount = TSignUpInput & {
     isConfirmed: boolean;
+    verificationToken: string | undefined;
+    verificationExpires: Date | undefined;
+};
+
+export type TUser = TUserAccount & {
     isDeleted: boolean;
-    verificationToken?: string | undefined;
-    verificationExpires?: Date | undefined;
     createdAt: string;
     updatedAt: string;
 }

@@ -56,6 +56,9 @@ const MESSAGES = {
         NOT_FOUND: "User not found",
         GOOGLE_USER_CREATION_FAILED: "Unable to create Google user",
     },
+    TEXT: {
+        VERFICATION_SEND: "A verification link has been sent to your email. Please check your inbox."
+    }
 };
 
 export default MESSAGES;

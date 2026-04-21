@@ -6,17 +6,12 @@ import RESPONSE_CODES from '../../constant/responseCode.js';
 import { CustomError } from '../../errors/custom.error.js';
 import { generateToken } from '../../utils/random.util.js';
 import { sendVerificationEmail } from '../../email/auth.email.js';
+import { TAuthBase, TSignUpInput, TUserAccount } from '../types/user.type.js';
 
 /**
  * Register a new user
  */
-export const signUp = async (userData: {
-    email: string;
-    password: string;
-    fullName?: string;
-    agencyName?: string;
-    agencyType?: any;
-}) => {
+export const signUp = async (userData: TSignUpInput) => {
     const { email, password, fullName, agencyName, agencyType } = userData;
 
     // Check if user already exists
@@ -31,13 +26,16 @@ export const signUp = async (userData: {
 
     // Generate verification token (for link)
     const verificationToken = generateToken();
-    const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);// 24 hours
+    const verificationExpires = new Date(Date.now() + 48 * 60 * 60 * 1000);// 2 days
 
     // Create user object, handling optional fields for exactOptionalPropertyTypes
-    const newUserObj: any = {
+    const newUserObj: TUserAccount = {
         email,
-        passwordHash,
+        password: passwordHash,
         isConfirmed: false,
+        fullName,
+        agencyName,
+        agencyType,
         verificationToken,
         verificationExpires,
     };
@@ -52,7 +50,7 @@ export const signUp = async (userData: {
     await sendVerificationEmail(email, verificationToken, finalRedirect);
 
     return {
-        message: 'A verification link has been sent to your email. Please check your inbox.',
+        message: MESSAGES.TEXT.VERFICATION_SEND,
         user: {
             id: user._id,
             email: user.email,
@@ -98,7 +96,7 @@ export const verifyEmail = async (token: string, redirectTo: string) => {
 /**
  * Login user
  */
-export const signIn = async (credentials: { email: string; password: string }) => {
+export const signIn = async (credentials: TAuthBase) => {
     const { email, password } = credentials;
 
     const user = await User.findOne({ email, isDeleted: false });
@@ -112,7 +110,7 @@ export const signIn = async (credentials: { email: string; password: string }) =
     }
 
     // Check password
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
         throw new CustomError(RESPONSE_CODES.UNAUTHORIZED, MESSAGES.AUTH.INVALID_CREDENTIALS);
     }
@@ -139,7 +137,7 @@ export const signIn = async (credentials: { email: string; password: string }) =
  * Get user profile by ID
  */
 export const getProfile = async (userId: string) => {
-    const user = await User.findById(userId).select('-passwordHash');
+    const user = await User.findById(userId).select('-password');
     if (!user || user.isDeleted) {
         throw new CustomError(RESPONSE_CODES.NOT_FOUND, MESSAGES.USER.NOT_FOUND);
     }

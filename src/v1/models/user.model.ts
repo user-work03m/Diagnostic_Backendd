@@ -1,8 +1,8 @@
 import { Schema, model } from 'mongoose';
-import { User as IUser } from '../types/user.type.js';
+import { TUser } from '../types/user.type.js';
 import { EAgencyType } from '../enums/agency.enum.js';
 
-const UserSchema = new Schema<IUser>(
+const UserSchema = new Schema<TUser>(
     {
         email: {
             type: String,
@@ -23,7 +23,7 @@ const UserSchema = new Schema<IUser>(
             type: String,
             enum: Object.values(EAgencyType),
         },
-        passwordHash: {
+        password: {
             type: String,
             required: true,
         },
@@ -44,9 +44,11 @@ const UserSchema = new Schema<IUser>(
     },
     {
         timestamps: true,
-        versionKey: false,
+        toObject: { virtuals: true },
+        collection: 'users',
+
     }
 );
 
-const User = model<IUser>('User', UserSchema);
+const User = model<TUser>('User', UserSchema);
 export default User;
