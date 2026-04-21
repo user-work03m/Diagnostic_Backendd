@@ -1,16 +1,21 @@
-import { Request, Response, NextFunction } from 'express';
-import * as authService from '../services/auth.service.js';
-import RESPONSE_CODES from '../../constant/responseCode.js';
-import MESSAGES from '../../constant/message.js';
-import { handleErrorResponse } from '../../utils/error.util.js';
-import { AuthenticatedRequest } from '../../middlewares/authenticate.js';
+import Validate from "../../utils/validate.util";
+import Services from '../services/index'
+import Validation from "../validations/index";
+import { handleErrorResponse } from "../../utils/error.util";
+import { Request, Response } from "express";
+import { NextFunction } from "express";
+import RESPONSE_CODES from "@/constant/responseCode";
+import { AuthenticatedRequest } from "@/middlewares/authenticate";
+import MESSAGES from "@/constant/message";
+
 
 /**
  * @route POST /api/v1/auth/signup
  */
 export const signUp = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const result = await authService.signUp(req.body);
+        Validate(req.body, Validation.user.signUpValidation)
+        const result = await Services.auth.signUp(req.body);
         return res.status(RESPONSE_CODES.CREATED).json({
             success: true,
             message: result.message,
@@ -34,41 +39,18 @@ export const verifyEmail = async (req: Request, res: Response, next: NextFunctio
                 message: 'Token is required',
             });
         }
-        
-        const redirectUrl = await authService.verifyEmail(
-            token as string, 
+
+        const redirectUrl = await Services.auth.verifyEmail(
+            token as string,
             (redirect_to as string) || process.env.FRONTEND_URL || 'http://localhost:3000/auth/callback'
         );
-        
+
+        // Redirect to frontend with tokens
         return res.redirect(redirectUrl);
     } catch (error: any) {
+        // If it's a verification error, we might want to redirect to an error page on frontend
         const errorRedirect = `${process.env.FRONTEND_URL}/auth/error?message=${encodeURIComponent(error.message || 'Verification failed')}`;
         return res.redirect(errorRedirect);
-    }
-};
-
-/**
- * @route POST /api/v1/auth/verify-otp
- * @desc Verify via 6-digit OTP
- */
-export const verifyOTP = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const { email, otp } = req.body;
-        if (!email || !otp) {
-            return res.status(RESPONSE_CODES.BAD_REQUEST).json({
-                success: false,
-                message: 'Email and OTP are required',
-            });
-        }
-
-        const result = await authService.verifyOTP(email, otp);
-        return res.status(RESPONSE_CODES.OK).json({
-            success: true,
-            message: 'Email verified successfully',
-            data: result,
-        });
-    } catch (error) {
-        handleErrorResponse(error, res, next);
     }
 };
 
@@ -77,7 +59,7 @@ export const verifyOTP = async (req: Request, res: Response, next: NextFunction)
  */
 export const signIn = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const result = await authService.signIn(req.body);
+        const result = await Services.auth.signIn(req.body);
         return res.status(RESPONSE_CODES.OK).json({
             success: true,
             message: MESSAGES.AUTH.LOGGED_IN,
@@ -101,7 +83,7 @@ export const getMe = async (req: AuthenticatedRequest, res: Response, next: Next
                 data: null,
             });
         }
-        const user = await authService.getProfile(userId);
+        const user = await Services.auth.getProfile(userId);
         return res.status(RESPONSE_CODES.OK).json({
             success: true,
             message: MESSAGES.USER.FETCHED,

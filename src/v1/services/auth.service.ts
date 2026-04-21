@@ -4,7 +4,7 @@ import { generateAuthTokens } from '../../utils/jwt.util.js';
 import MESSAGES from '../../constant/message.js';
 import RESPONSE_CODES from '../../constant/responseCode.js';
 import { CustomError } from '../../errors/custom.error.js';
-import { generateOTP, generateToken } from '../../utils/random.util.js';
+import { generateToken } from '../../utils/random.util.js';
 import { sendVerificationEmail } from '../../email/auth.email.js';
 
 /**
@@ -16,9 +16,8 @@ export const signUp = async (userData: {
     fullName?: string;
     agencyName?: string;
     agencyType?: any;
-    redirectTo?: string;
 }) => {
-    const { email, password, fullName, agencyName, agencyType, redirectTo } = userData;
+    const { email, password, fullName, agencyName, agencyType } = userData;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email, isDeleted: false });
@@ -32,11 +31,7 @@ export const signUp = async (userData: {
 
     // Generate verification token (for link)
     const verificationToken = generateToken();
-    const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-    // Generate OTP (for manual entry)
-    const otp = generateOTP();
-    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);// 24 hours
 
     // Create user object, handling optional fields for exactOptionalPropertyTypes
     const newUserObj: any = {
@@ -45,23 +40,19 @@ export const signUp = async (userData: {
         isConfirmed: false,
         verificationToken,
         verificationExpires,
-        otp,
-        otpExpires,
     };
-
-    if (fullName !== undefined) newUserObj.fullName = fullName;
-    if (agencyName !== undefined) newUserObj.agencyName = agencyName;
-    if (agencyType !== undefined) newUserObj.agencyType = agencyType;
-
     // Create user
     const user = await User.create(newUserObj);
 
     // Send verification email
-    const finalRedirect = redirectTo || process.env.FRONTEND_URL || 'http://localhost:3000/auth/callback';
+    const finalRedirect = process.env.FRONTEND_URL;
+    if (!finalRedirect) {
+        throw new CustomError(RESPONSE_CODES.INTERNAL_SERVER_ERROR, 'Frontend URL is not configured');
+    }
     await sendVerificationEmail(email, verificationToken, finalRedirect);
 
     return {
-        message: 'A verification link and OTP have been sent to your email.',
+        message: 'A verification link has been sent to your email. Please check your inbox.',
         user: {
             id: user._id,
             email: user.email,
@@ -73,6 +64,7 @@ export const signUp = async (userData: {
  * Verify user email via Link and log them in
  */
 export const verifyEmail = async (token: string, redirectTo: string) => {
+    // Find user by token and ensure token hasn't expired
     const user = await User.findOne({
         verificationToken: token,
         verificationExpires: { $gt: new Date() },
@@ -83,55 +75,24 @@ export const verifyEmail = async (token: string, redirectTo: string) => {
         throw new CustomError(RESPONSE_CODES.BAD_REQUEST, 'Invalid or expired verification token');
     }
 
+    // Update user status
     user.isConfirmed = true;
     user.verificationToken = undefined;
     user.verificationExpires = undefined;
-    user.otp = undefined;
-    user.otpExpires = undefined;
     await user.save();
 
-    const tokens = generateAuthTokens({ user_id: user._id.toString() });
+    // Generate tokens for direct login
+    const tokens = generateAuthTokens({
+        user_id: user._id.toString(),
+    });
 
+    // Construct redirect URL with tokens
     const redirectUrl = new URL(redirectTo);
     redirectUrl.searchParams.append('access_token', tokens.access_token.token);
     redirectUrl.searchParams.append('refresh_token', tokens.refresh_token.token);
     redirectUrl.searchParams.append('type', 'signup');
 
     return redirectUrl.toString();
-};
-
-/**
- * Verify user via OTP and return tokens
- */
-export const verifyOTP = async (email: string, otp: string) => {
-    const user = await User.findOne({
-        email,
-        otp,
-        otpExpires: { $gt: new Date() },
-        isDeleted: false,
-    });
-
-    if (!user) {
-        throw new CustomError(RESPONSE_CODES.BAD_REQUEST, 'Invalid or expired OTP');
-    }
-
-    user.isConfirmed = true;
-    user.verificationToken = undefined;
-    user.verificationExpires = undefined;
-    user.otp = undefined;
-    user.otpExpires = undefined;
-    await user.save();
-
-    const tokens = generateAuthTokens({ user_id: user._id.toString() });
-
-    return {
-        user: {
-            id: user._id,
-            email: user.email,
-            fullName: user.fullName,
-        },
-        tokens,
-    };
 };
 
 /**
@@ -145,16 +106,21 @@ export const signIn = async (credentials: { email: string; password: string }) =
         throw new CustomError(RESPONSE_CODES.UNAUTHORIZED, MESSAGES.AUTH.INVALID_CREDENTIALS);
     }
 
+    // Check if email is confirmed
     if (!user.isConfirmed) {
         throw new CustomError(RESPONSE_CODES.UNAUTHORIZED, MESSAGES.AUTH.UNVERIFIED_ACCOUNT);
     }
 
+    // Check password
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
         throw new CustomError(RESPONSE_CODES.UNAUTHORIZED, MESSAGES.AUTH.INVALID_CREDENTIALS);
     }
 
-    const tokens = generateAuthTokens({ user_id: user._id.toString() });
+    // Generate tokens
+    const tokens = generateAuthTokens({
+        user_id: user._id.toString(),
+    });
 
     return {
         user: {

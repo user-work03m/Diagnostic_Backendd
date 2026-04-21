@@ -23,7 +23,7 @@ const MESSAGES = {
         INVALID_OTP: "Invalid OTP",
         OTP_EXPIRED: "Otp is expired",
         PASSWORD_RESET_SUCCESSFULLY: "Password reset successfully",
-        UNVERIFIED_ACCOUNT: "Your account is unverified",
+        UNVERIFIED_ACCOUNT: "Your account is unverified. Open your email and verify your account",
         OTP_RESENT: "OTP sent successfully. Please Check your email",
         INVALID_CREDENTIALS: "Invalid credentials",
         LOGGED_IN: "Logged in successfully",

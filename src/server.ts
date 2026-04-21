@@ -1,23 +1,30 @@
 import express, { Express, Request, Response } from 'express';
+import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
-import morgan from 'morgan';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
+import v1Routes from './v1/routes/index.js';
 
 // Load environment variables
 dotenv.config();
 
 const app: Express = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT;
 
-// Connect to Database
-connectDB();
+const server = http.createServer(app);
+
+const corsOptions = {
+    origin: true,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+    exposedHeaders: ["Authorization"],
+};
 
 // Middlewares
 app.use(helmet());
-app.use(cors());
-app.use(morgan('dev'));
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -27,7 +34,6 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // Import routes
-import v1Routes from './v1/routes/index.js';
 app.use('/api/v1', v1Routes);
 
 // Error handling middleware
@@ -35,13 +41,14 @@ app.use((err: any, req: Request, res: Response, next: any) => {
     console.error(err.stack);
     res.status(err.status || 500).json({
         success: false,
-        message: err.message || 'Internal Server Error',
+        message: err.message,
         error: process.env.NODE_ENV === 'development' ? err : {}
     });
 });
-
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
+connectDB().then(() => {
+    server.listen(PORT, () => {
+        console.log(`Server is running on ${PORT}`);
+    });
 });
 
 export default app;

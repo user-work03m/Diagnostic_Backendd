@@ -41,12 +41,6 @@ const UserSchema = new Schema<IUser>(
         verificationExpires: {
             type: Date,
         },
-        otp: {
-            type: String,
-        },
-        otpExpires: {
-            type: Date,
-        },
     },
     {
         timestamps: true,

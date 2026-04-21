@@ -11,8 +11,6 @@ export type User = {
     isDeleted: boolean;
     verificationToken?: string | undefined;
     verificationExpires?: Date | undefined;
-    otp?: string | undefined;
-    otpExpires?: Date | undefined;
     createdAt: string;
     updatedAt: string;
 }
