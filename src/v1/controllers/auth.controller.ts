@@ -59,6 +59,7 @@ export const verifyEmail = async (req: Request, res: Response, next: NextFunctio
  */
 export const signIn = async (req: Request, res: Response, next: NextFunction) => {
     try {
+        Validate(req.body, Validation.user.signInValidation);
         const result = await Services.auth.signIn(req.body);
         return res.status(RESPONSE_CODES.OK).json({
             success: true,
@@ -75,6 +76,16 @@ export const signIn = async (req: Request, res: Response, next: NextFunction) =>
  */
 export const getMe = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
+        if (!req.user) {
+            return res.status(RESPONSE_CODES.UNAUTHORIZED).json({
+                success: false,
+                message: MESSAGES.AUTH.UNAUTHORIZED,
+                data: null,
+            });
+        }
+
+        Validate(req.user, Validation.user.getMeValidation);
+
         const userId = req.user?.user_id;
         if (!userId) {
             return res.status(RESPONSE_CODES.UNAUTHORIZED).json({

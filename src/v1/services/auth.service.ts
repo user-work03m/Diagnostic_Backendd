@@ -99,7 +99,7 @@ export const verifyEmail = async (token: string, redirectTo: string) => {
 export const signIn = async (credentials: TAuthBase) => {
     const { email, password } = credentials;
 
-    const user = await User.findOne({ email, isDeleted: false });
+    const user = await User.findOne({ email, isDeleted: false })
     if (!user) {
         throw new CustomError(RESPONSE_CODES.UNAUTHORIZED, MESSAGES.AUTH.INVALID_CREDENTIALS);
     }
@@ -137,7 +137,7 @@ export const signIn = async (credentials: TAuthBase) => {
  * Get user profile by ID
  */
 export const getProfile = async (userId: string) => {
-    const user = await User.findById(userId).select('-password');
+    const user = await User.findById(userId).select('email fullName agencyName agencyType');;
     if (!user || user.isDeleted) {
         throw new CustomError(RESPONSE_CODES.NOT_FOUND, MESSAGES.USER.NOT_FOUND);
     }
