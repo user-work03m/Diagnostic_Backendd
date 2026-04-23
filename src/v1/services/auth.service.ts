@@ -12,7 +12,7 @@ import { TAuthBase, TSignUpInput, TUserAccount } from '../types/user.type.js';
  * Register a new user
  */
 export const signUp = async (userData: TSignUpInput) => {
-    const { email, password, fullName, agencyName, agencyType } = userData;
+    const { email, password, fullName, plan } = userData;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email, isDeleted: false });
@@ -34,8 +34,7 @@ export const signUp = async (userData: TSignUpInput) => {
         password: passwordHash,
         isConfirmed: false,
         fullName,
-        agencyName,
-        agencyType,
+        plan,
         verificationToken,
         verificationExpires,
     };
@@ -125,8 +124,8 @@ export const signIn = async (credentials: TAuthBase) => {
             id: user._id,
             email: user.email,
             fullName: user.fullName,
-            agencyName: user.agencyName,
-            agencyType: user.agencyType,
+            plan: user.plan,
+            agencies: user?.agencies,
             createdAt: user.createdAt,
         },
         tokens,

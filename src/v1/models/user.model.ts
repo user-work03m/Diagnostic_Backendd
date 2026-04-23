@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
-import { TUser } from '../types/user.type.js';
-import { EAgencyType } from '../enums/agency.enum.js';
+import { TUser } from '../types/user.type';
+import { EUserPlan, EUserRole } from '../enums/agency.enum';
 
 const UserSchema = new Schema<TUser>(
     {
@@ -14,18 +14,27 @@ const UserSchema = new Schema<TUser>(
         fullName: {
             type: String,
             trim: true,
-        },
-        agencyName: {
-            type: String,
-            trim: true,
-        },
-        agencyType: {
-            type: String,
-            enum: Object.values(EAgencyType),
+            required: true
         },
         password: {
             type: String,
             required: true,
+        },
+        agencies: [
+            {
+                type: Schema.Types.ObjectId,//maximum  two agency if user have enterprise plan
+                ref: "agencies"
+            }
+        ],
+        role: {
+            type: String,
+            enum: Object.values(EUserRole),
+            default: EUserRole.USER,
+        },
+        plan: {
+            type: String,
+            enum: Object.values(EUserPlan),
+            required: true
         },
         isConfirmed: {
             type: Boolean,

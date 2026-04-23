@@ -54,7 +54,30 @@ const MESSAGES = {
         DELETED: "User deleted successfully",
         PASSWORD_RESEND: "Password updated and sent successfully to user",
         NOT_FOUND: "User not found",
-        GOOGLE_USER_CREATION_FAILED: "Unable to create Google user",
+    GOOGLE_USER_CREATION_FAILED: "Unable to create Google user",
+    },
+    AGENCY: {
+        CREATED: "Agency created successfully",
+        UPDATED: "Agency updated successfully",
+        FETCHED: "Agency fetched successfully",
+        NOT_FOUND: "Agency not found",
+    },
+    REPORT: {
+        CREATED: "Report created successfully",
+        UPDATED: "Report updated successfully",
+        DELETED: "Report deleted successfully",
+        FETCHED: "Reports fetched successfully",
+        NOT_FOUND: "Report not found",
+    },
+    ANALYTICS: {
+        ADDED: "Analytics data added successfully",
+        FETCHED: "Analytics data fetched successfully",
+    },
+    CHECKIN: {
+        CREATED: "Monthly check-in submitted successfully",
+        UPDATED: "Monthly check-in updated successfully",
+        FETCHED: "Monthly check-ins fetched successfully",
+        ALREADY_EXISTS: "A check-in for this month already exists",
     },
     TEXT: {
         VERFICATION_SEND: "A verification link has been sent to your email. Please check your inbox."

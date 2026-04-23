@@ -6,3 +6,13 @@ export enum EAgencyType {
     Corrections = 'Corrections',
     Government = 'Government / Enterprise'
 }
+export enum EUserRole {
+    USER = "user",
+    MANAGER = "manager",
+    VIEWER = "viewer"
+}
+export enum EUserPlan {
+    EARLY_ADOPTER = "Early Adopter",
+    STANDARD = "Standard",
+    ENTERPRISE = "enterprise"
+}

@@ -1,4 +1,4 @@
-import { EAgencyType } from "../enums/agency.enum.js";
+import { EAgencyType, EUserPlan, EUserRole } from "../enums/agency.enum.js";
 
 
 
@@ -9,8 +9,8 @@ export type TAuthBase = {
 
 export type TSignUpInput = TAuthBase & {
     fullName: string;
-    agencyName: string;
-    agencyType: EAgencyType;
+    role?: EUserRole;
+    plan: EUserPlan;
 };
 
 export type TUserAccount = TSignUpInput & {
@@ -20,6 +20,7 @@ export type TUserAccount = TSignUpInput & {
 };
 
 export type TUser = TUserAccount & {
+    agencies: string[]; // Array of agency IDs
     isDeleted: boolean;
     createdAt: string;
     updatedAt: string;
